@@ -1,0 +1,66 @@
+from pathlib import Path
+import shutil
+import time
+
+downloads = Path.home() / "Downloads"
+data = Path.home() / "Desktop" / "data"
+
+Photos = Path("/home/vasek/Pictures")
+Dat = Path("/home/vasek/Documents")
+Folder = Path("/home/vasek/Files")
+Archive = Path("/home/vasek/Archives")
+code = Path("/home/vasek/P-Language")
+
+Photo_Data = {
+    ".jpg", ".jpeg", ".png",
+}
+
+Doc = {
+    ".xlsx", ".xls", ".doc", ".odt", ".ppt", ".pptx", ".docx", ".txt"
+}
+
+Arch = {
+    ".tar", ".gz", ".xz", ".zst", ".bz2",
+    ".lz4", ".zip", ".7z", ".rar",
+    ".tgz", ".txz", ".tzst", ".tbz2", ".jar"
+}
+
+Code = {
+    ".py", ".js", ".cpp", ".java", ".asm", ".html", ".css", ".scss"
+}
+
+
+def free_path(path: Path) -> Path:
+    new_path = path
+    i = 1
+    while new_path.exists():
+        new_path = path.with_name(f"{path.stem}{i}{path.suffix}")
+        i += 1
+    return new_path
+
+
+while True:
+
+    for target in (Photos, Folder, Dat, Archive, code):
+        target.mkdir(parents=True, exist_ok=True)
+
+    for item in list(downloads.iterdir()):
+        if item.is_file() and item.suffix.lower() in Photo_Data:
+            shutil.move(item, free_path(Photos / item.name))
+
+        elif item.is_file() and item.suffix.lower() in Doc:
+            shutil.move(item, free_path(Dat / item.name))
+
+        elif item.is_file() and item.suffix.lower() in Arch:
+            shutil.move(item, free_path(Archive / item.name))
+
+        elif item.is_file() and item.suffix.lower() in Code:
+            shutil.move(item, free_path(code / item.name))
+
+        elif item.is_file() or item.is_dir():
+            shutil.move(item, free_path(Folder / item.name))
+
+        else:
+            print("unknown file type")
+
+    time.sleep(15)
